@@ -80,3 +80,5 @@ Preview dilindungi oleh HTTP Basic Auth di Worker. Isi secret PREVIEW_ACCESS_TOK
 3. Pindahkan penulisan per lingkup setelah rencana, input, persetujuan dan audit lulus satu siklus kerja. Dalam jendela cutover yang disetujui, ambil cadangan yang sudah terbukti bisa dipulihkan, tutup penulisan lama, impor perubahan terakhir dan verifikasi transaksi pertama.
 
 Untuk PR, GitHub menjalankan satu pemeriksaan per perubahan. Push ke main tetap divalidasi. Jalankan pemeriksaan lokal sesuai bagian yang berubah, lalu gunakan bukti CI untuk paket rilis. Ulangi skenario yang terdampak ketika kode, konfigurasi atau data berubah.
+
+Fondasi Histori menggunakan satu digest arsip Summary yang dipilih operator dan lingkup DC/BU dari sesi terverifikasi. Backend menyediakan data periode maksimal 366 hari dan CSV per shift dari arsip tersebut. Rekonsiliasi demand jurnal dijadwalkan belakangan. Hubungkan login perusahaan dan konfigurasi digest di sisi server sebelum membuka halaman Histori.
