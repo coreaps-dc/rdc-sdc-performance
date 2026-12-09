@@ -4,6 +4,8 @@ export default function Home() {
       <section aria-labelledby="page-title">
         <h1 id="page-title">RDC SDC Performance</h1>
         <p>Lingkungan pengembangan untuk perencanaan produktivitas DC.</p>
+        <a href="/history">Histori Aktivitas</a>
+        {' '}
         <a href="/api/health">Periksa koneksi database</a>
         {' '}
         <a href="/master">Master Setting</a>
