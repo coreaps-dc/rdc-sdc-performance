@@ -4,9 +4,13 @@ import { endHistorySession, historyCookie, historySessionSeconds, startHistorySe
 
 const headers = { 'Cache-Control': 'no-store' };
 const cookieOptions = { httpOnly: true, sameSite: 'strict' as const, path: '/api' };
+function isSameOrigin(request: NextRequest): boolean {
+  const host = request.headers.get('host') ?? request.nextUrl.host;
+  return request.headers.get('origin') === request.nextUrl.protocol + '//' + host;
+}
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get('origin') !== request.nextUrl.origin) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ error: 'Asal permintaan tidak valid.' }, { status: 403, headers });
   }
   const input = await request.json().catch(() => null);
@@ -27,7 +31,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (request.headers.get('origin') !== request.nextUrl.origin) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ error: 'Asal permintaan tidak valid.' }, { status: 403, headers });
   }
   try {
