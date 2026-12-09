@@ -69,7 +69,7 @@ else await postgres.start();
 try {
   await primary.connect();
   const migrations = await applyDatabaseMigrations(primary);
-  assert.equal(migrations.length, 6);
+  assert.equal(migrations.length, 7);
   assert.ok(migrations.every(item => item.status === 'applied'));
   assert.deepEqual(await applyDatabaseMigrations(primary), migrations.map(item => ({ ...item, status: 'existing' })));
   const masterValues = Array(35).fill('');

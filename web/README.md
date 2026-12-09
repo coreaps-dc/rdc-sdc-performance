@@ -82,3 +82,9 @@ Preview dilindungi oleh HTTP Basic Auth di Worker. Isi secret PREVIEW_ACCESS_TOK
 Untuk PR, GitHub menjalankan satu pemeriksaan per perubahan. Push ke main tetap divalidasi. Jalankan pemeriksaan lokal sesuai bagian yang berubah, lalu gunakan bukti CI untuk paket rilis. Ulangi skenario yang terdampak ketika kode, konfigurasi atau data berubah.
 
 Fondasi Histori menggunakan satu digest arsip Summary yang dipilih operator dan lingkup DC/BU dari sesi terverifikasi. Backend menyediakan data periode maksimal 366 hari dan CSV per shift dari arsip tersebut. Rekonsiliasi demand jurnal dijadwalkan belakangan. Hubungkan login perusahaan dan konfigurasi digest di sisi server sebelum membuka halaman Histori.
+
+### Akses pilot Histori
+
+Gunakan ID User yang ada di arsip Master dan satu kunci acak 32 byte per peserta. Siapkan kunci melalui pengelola rahasia, masukkan dalam format 64 karakter hex ke variabel proses sementara HISTORY_ACCESS_KEY, lalu jalankan node scripts/manage-history-access.mjs grant <ID>. Hapus variabel dari proses setelahnya. Berikan kunci ke peserta melalui saluran perusahaan yang disetujui. Untuk mencabut akses dan mengakhiri sesi, jalankan node scripts/manage-history-access.mjs revoke <ID>. Grant ulang mengganti kunci dan menutup sesi lama.
+
+Setel HISTORY_SUMMARY_DIGEST di server ke digest arsip pilot yang disetujui. POST /api/session menerima JSON id dan key dari origin yang sama, lalu menerbitkan cookie sesi enam jam. DELETE /api/session mengakhiri sesi. GET /api/history menampilkan pilihan DC/BU sesi. Tambahkan parameter dc, bu, from dan to untuk membaca Histori. Tambahkan format=csv dan, bila perlu, shift untuk ekspor. Master Setting memiliki kontrol akses tersendiri.
