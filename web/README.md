@@ -68,3 +68,15 @@ Workers Builds menggunakan root web dan cabang produksi main. Jalankan npm run b
 Simpan DATABASE_URL sebagai secret Cloudflare saat PostgreSQL tersedia. Preview dan Production memakai konfigurasi terpisah. Fondasi dapat dibangun tanpa kredensial dan endpoint kesehatan menampilkan 503 sampai database dikonfigurasi.
 
 Preview dilindungi oleh HTTP Basic Auth di Worker. Isi secret PREVIEW_ACCESS_TOKEN pada konfigurasi Previews Base sebelum membuat Preview baru. Gunakan username preview dan nilai secret untuk masuk. Tanpa secret, Preview menolak akses dengan HTTP 401. Production tidak memakai gerbang Preview.
+
+## Jalur pilot operasional
+
+1. Di database latihan terkelola, terapkan migrasi satu kali, impor salinan yang disetujui dan catat selisih. Gunakan akun database baca-saja untuk rekonsiliasi:
+   ```powershell
+   node scripts/reconcile-demand.mjs <digest-summary> <sourceRef-data-input>
+   ```
+   Pilih digest batch Summary yang dituju dan sourceRef jurnal dari hasil impor. Laporan menghitung aktivitas arsip dan aktivitas tambahan jurnal dalam lingkup yang diarsipkan. Nilai kosong dibedakan dari nol. Kode keluar 2 menandakan selisih atau sumber tidak ditemukan. Simpan rincian keputusan data di lokasi berizin.
+2. Aktifkan identitas perusahaan dan izin DC/BU. Buka pilot Histori dan CSV baca-saja setelah satu sesi penerimaan bersama pengguna membuktikan angka, izin dan ekspor.
+3. Pindahkan penulisan per lingkup setelah rencana, input, persetujuan dan audit lulus satu siklus kerja. Dalam jendela cutover yang disetujui, ambil cadangan yang sudah terbukti bisa dipulihkan, tutup penulisan lama, impor perubahan terakhir dan verifikasi transaksi pertama.
+
+Untuk PR, GitHub menjalankan satu pemeriksaan per perubahan. Push ke main tetap divalidasi. Jalankan pemeriksaan lokal sesuai bagian yang berubah, lalu gunakan bukti CI untuk paket rilis. Ulangi skenario yang terdampak ketika kode, konfigurasi atau data berubah.
