@@ -88,3 +88,9 @@ Fondasi Histori menggunakan satu digest arsip Summary yang dipilih operator dan 
 Gunakan ID User yang ada di arsip Master dan satu kunci acak 32 byte per peserta. Siapkan kunci melalui pengelola rahasia, masukkan dalam format 64 karakter hex ke variabel proses sementara HISTORY_ACCESS_KEY, lalu jalankan node scripts/manage-history-access.mjs grant <ID>. Hapus variabel dari proses setelahnya. Berikan kunci ke peserta melalui saluran perusahaan yang disetujui. Untuk mencabut akses dan mengakhiri sesi, jalankan node scripts/manage-history-access.mjs revoke <ID>. Grant ulang mengganti kunci dan menutup sesi lama.
 
 Setel HISTORY_SUMMARY_DIGEST di server ke digest arsip pilot yang disetujui. POST /api/session menerima JSON id dan key dari origin yang sama, lalu menerbitkan cookie sesi enam jam. DELETE /api/session mengakhiri sesi. GET /api/history menampilkan pilihan DC/BU sesi. Tambahkan parameter dc, bu, from dan to untuk membaca Histori. Tambahkan format=csv dan, bila perlu, shift untuk ekspor. Master Setting memiliki kontrol akses tersendiri.
+
+## Uji kesetaraan operasional
+
+Buka `/operations/index.html` di Preview untuk memakai UI Apps Script. Saat UI sumber berubah, sinkronkan salinannya dari direktori `web` dengan `node scripts/sync-operations-ui.mjs <path-ke-Index.html>`. Dashboard termasuk pembacaan ringkasan yang dipakai Analytics. Menu Histori mandiri mengikuti tahap terpisah.
+
+Untuk uji layanan, siapkan salinan Apps Script dan spreadsheet data contoh yang terisolasi dari sistem operasional. Tambahkan `compat/OperationsBridge.gs` ke salinan tersebut. Atur `OPERATIONS_BRIDGE_KEY` pada Script Properties dan tambahkan nilai yang sama sebagai secret di Worker Preview. Tetapkan `OPERATIONS_APPS_SCRIPT_URL` ke URL `/exec` deployment uji. Endpoint Next.js aktif hanya saat mode Preview dan meneruskan fungsi yang terdaftar. Gunakan akun uji sesuai peran. Verifikasi aksi pada spreadsheet uji sebelum menguji ulang permintaan yang waktunya habis.
