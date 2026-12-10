@@ -13,7 +13,14 @@ const output = input.replace(original, `  async function rawGas(fn,...args){
     const result=await response.json().catch(()=>null);
     if(!response.ok||!result?.ok)throw new Error(result?.error||'Aplikasi operasional sementara tidak tersedia.');
     return result.value;
-  }`).replace(/^.*data-page="history".*\r?\n/m, '').replace(/^[\t ]+$/gm, '');
+  }`).replace(/^.*data-page="history".*\r?\n/gm, '').replace(/^[\t ]+$/gm, '')
+  .replaceAll('rawGas', 'requestOperations')
+  .replace('Gunakan ID user yang telah didaftarkan.', 'Masukkan kode akses operasional.')
+  .replace('>ID User</label>', '>Kode akses</label>')
+  .replace('name="dailyActivityUserId" inputmode="numeric" autocomplete="off"', 'name="operationsAccessCode" type="password" autocomplete="current-password"')
+  .replace(/^  function planInboundUpdateLink\(\).*\r?\n/m, '')
+  .replace(/\$\{inbound\?\x60<a class="plan-source-link"[^\n]+?<\/a>\x60:''\}/, '')
+  .replace("S.dc=S.boot.scopeDc;S.date=S.boot.today;applyRole();", "S.dc=S.boot.scopeDc;S.date=S.boot.today;document.title=S.boot.demo?'Data contoh · Daily Activity':'Daily Activity';applyRole();if(S.boot.demo){document.querySelector('#sideDc').textContent+=' · Data contoh';document.querySelector('#mobileBar').setAttribute('aria-label','Data contoh');}");
 const directory = new URL('../public/operations/', import.meta.url);
 await mkdir(directory, { recursive: true });
 await writeFile(new URL('index.html', directory), output);

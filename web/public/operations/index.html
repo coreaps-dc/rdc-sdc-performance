@@ -759,7 +759,7 @@
 </head>
 <body>
 <div id="loading" class="loading"><div class="loading-content"><div id="startupSpinner" class="loader" aria-hidden="true"></div><p id="startupStatus" role="status">Memuat aplikasi…</p><button id="startupRetry" class="btn hidden" type="button" onclick="init()">Coba lagi</button></div></div>
-<div id="login" class="login-screen hidden"><form class="login-card" autocomplete="off" onsubmit="login(event)"><div class="topdots"><span class="r"></span><span class="y"></span><span class="g"></span></div><div class="login-brand">📋 <span class="brand-copy">Daily Activity<span class="app-version">VERSION 24.1</span></span></div><h1>Masuk</h1><p>Gunakan ID user yang telah didaftarkan.</p><label for="loginId">ID User</label><input id="loginId" name="dailyActivityUserId" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus><button class="btn login-btn" type="submit">Masuk</button><div id="loginError" class="login-error"></div></form></div>
+<div id="login" class="login-screen hidden"><form class="login-card" autocomplete="off" onsubmit="login(event)"><div class="topdots"><span class="r"></span><span class="y"></span><span class="g"></span></div><div class="login-brand">📋 <span class="brand-copy">Daily Activity<span class="app-version">VERSION 24.1</span></span></div><h1>Masuk</h1><p>Masukkan kode akses operasional.</p><label for="loginId">Kode akses</label><input id="loginId" name="operationsAccessCode" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required autofocus><button class="btn login-btn" type="submit">Masuk</button><div id="loginError" class="login-error"></div></form></div>
 <div id="app" class="shell hidden">
   <aside class="sidebar">
     <div class="topdots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
@@ -794,7 +794,6 @@
   <button class="input-only" data-page="input"><span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Input</button>
   <button data-page="planInbound"><span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10h4l3 4v4h-7M6 18v2M18 18v2"/></svg></span>Inbound</button>
   <button data-page="planOutbound"><span class="dock-icon">🚛</span>Outbound</button>
-  <button data-page="history"><span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span>Histori</button>
   <button class="admin-menu" data-page="productivity"><span class="dock-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.36.7.64.98.28.28.62.5 1 .62H21v4h-.1a1.7 1.7 0 0 0-1.5.4Z"/></svg></span>Setting</button>
   <button class="user-menu" data-page="users"><span class="dock-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>User</button>
   <button class="super-menu" data-page="master"><span class="dock-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>Master</button>
@@ -817,7 +816,7 @@
   }
   function toggleDarkMode(){document.body.classList.toggle('dark-mode');localStorage.setItem('dailyActivityTheme',document.body.classList.contains('dark-mode')?'dark':'light');syncTheme()}
   if(localStorage.getItem('dailyActivityTheme')==='dark')document.body.classList.add('dark-mode');
-  async function rawGas(fn,...args){
+  async function requestOperations(fn,...args){
     const response=await fetch('/api/operations',{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn,args}),
       signal:AbortSignal.timeout(55000)
@@ -829,7 +828,7 @@
   async function gas(fn,...args){
     const saving=['submitDailyInput','addDailyDemand','reviseDailyDemand','updateDailyResource','saveProductivity','decideProductivityRequest','saveDcHours','saveUser','addMaster','savePlanInboundShift','savePlanInboundConfirmation','savePlanInboundCbm','savePlanOutboundShift','savePlanOutboundConversion','confirmOutboundRealization','saveOutboundBulkSelection'].includes(fn);
     if(saving)beginSaveNotice();
-    try{const result=await rawGas(fn,S.token,...args);if(saving)finishSaveNotice();return result;}
+    try{const result=await requestOperations(fn,S.token,...args);if(saving)finishSaveNotice();return result;}
     catch(error){if(saving)finishSaveNotice(error);throw error;}
   }
   function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -848,8 +847,8 @@
   function beginSaveNotice(){saveNotice.pending++;showToast('Data sedang disimpan…',true)}
   function finishSaveNotice(error){saveNotice.pending=Math.max(0,saveNotice.pending-1);if(!saveNotice.pending)showToast(error?'Data gagal disimpan. '+error.message:'Data berhasil disimpan.')}
   function showLogin(message=''){$('#loading').classList.add('hidden');$('#app').classList.add('hidden');$('#mobileBar').classList.add('hidden');$('#login').classList.remove('hidden');$('#loginError').textContent=message;$('#loginId').value='';setTimeout(()=>$('#loginId').focus(),0)}
-  async function login(e){e.preventDefault();const btn=e.currentTarget.querySelector('button');try{btn.disabled=true;btn.textContent='Memuat…';const out=await rawGas('loginUser',$('#loginId').value);S.token=out.token;sessionStorage.setItem('dailyActivityToken',S.token);$('#login').classList.add('hidden');$('#loading').classList.remove('hidden');await init()}catch(err){$('#loginError').textContent=err.message}finally{btn.disabled=false;btn.textContent='Masuk'}}
-  async function logout(){const token=S.token;S.token='';sessionStorage.removeItem('dailyActivityToken');try{if(token)await rawGas('logoutUser',token)}finally{S.boot=null;showLogin('Anda telah logout.')}}
+  async function login(e){e.preventDefault();const btn=e.currentTarget.querySelector('button');try{btn.disabled=true;btn.textContent='Memuat…';const out=await requestOperations('loginUser',$('#loginId').value);S.token=out.token;sessionStorage.setItem('dailyActivityToken',S.token);$('#login').classList.add('hidden');$('#loading').classList.remove('hidden');await init()}catch(err){$('#loginError').textContent=err.message}finally{btn.disabled=false;btn.textContent='Masuk'}}
+  async function logout(){const token=S.token;S.token='';sessionStorage.removeItem('dailyActivityToken');try{if(token)await requestOperations('logoutUser',token)}finally{S.boot=null;showLogin('Anda telah logout.')}}
   async function init(){
     syncViewMode();syncTheme();
     if(!S.token){showLogin();return}
@@ -864,7 +863,7 @@
         S.boot=await gas('getBootstrap');
       }
       if(!S.boot.authorized){S.token='';sessionStorage.removeItem('dailyActivityToken');showLogin('Sesi berakhir. Silakan login kembali.');return}
-      S.dc=S.boot.scopeDc;S.date=S.boot.today;applyRole();renderAll();
+      S.dc=S.boot.scopeDc;S.date=S.boot.today;document.title=S.boot.demo?'Data contoh · Daily Activity':'Daily Activity';applyRole();if(S.boot.demo){document.querySelector('#sideDc').textContent+=' · Data contoh';document.querySelector('#mobileBar').setAttribute('aria-label','Data contoh');}renderAll();
     }catch(error){
       spinner.classList.add('hidden');retry.classList.remove('hidden');
       status.textContent=/DEADLINE_EXCEEDED/i.test(error.message)?'Penyimpanan belum merespons. Sesi masih tersimpan.':error.message;
@@ -1051,7 +1050,6 @@
     if(!S.planFilters){const today=S.boot.today||S.date,from=new Date(today+'T12:00:00Z'),to=new Date(from);from.setUTCDate(from.getUTCDate()-1);to.setUTCDate(to.getUTCDate()+6);S.planFilters={from:from.toISOString().slice(0,10),to:to.toISOString().slice(0,10),search:'',page:1};}
     return S.planFilters;
   }
-  function planInboundUpdateLink(){return 'https:\u002f\u002fdocs.google.com/spreadsheets/d/1F2JiOJpp2F7ITOjoMkchLE-HTCYUE6ZODRcvaqRhLwk/edit?pli=1&gid=674627668#gid=674627668'}
   function planIcon(name){
     const icons={
       container:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6v12m4-12v12m4-12v12m4-12v12"/>',
@@ -1089,7 +1087,7 @@
         <div class="plan-sync-controls"><span id="${prefix}Updated" class="plan-update-time">Terakhir sinkronisasi<b>—</b></span>${editable?`<button class="btn ${sync?'plan-syncing':''}" data-plan-sync aria-busy="${sync}" onclick="${load}(true)">${planIcon(sync?'loader':'sync')}${sync?'Menyinkronkan…':syncLabel}</button>`:''}</div>
       </header>
       <section id="${prefix}Kpis" class="plan-kpis" aria-label="Ringkasan Plan ${kind}" aria-live="polite"></section>
-      <section class="plan-card plan-filter-card"><div class="plan-section-head"><h3 class="plan-tool-title">${planIcon('filter')}Filter ${noun}</h3>${inbound?`<a class="plan-source-link" href="${esc(planInboundUpdateLink())}" target="_blank" rel="noopener noreferrer">Sumber Data Plan Bongkar${planIcon('external')}</a>`:''}</div>
+      <section class="plan-card plan-filter-card"><div class="plan-section-head"><h3 class="plan-tool-title">${planIcon('filter')}Filter ${noun}</h3></div>
         <div class="plan-filters">${planFilterField(prefix+'From','Tanggal mulai','date',filters.from,'calendar')}${planFilterField(prefix+'To','Tanggal akhir','date',filters.to,'calendar')}${planFilterField(prefix+'Search',inbound?'Nomor container':'Armada / Nopol / TRANSNO / Type','search',filters.search,'search',inbound?'Cari nomor container':'Cari pengiriman')}
         <button class="btn" onclick="${filter}()">Tampilkan</button><button class="btn secondary" onclick="${filter}(true)">Semua tanggal</button></div>
       </section>
