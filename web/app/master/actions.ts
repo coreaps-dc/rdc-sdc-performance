@@ -1,7 +1,7 @@
 'use server';
 
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { databasePool } from '../../lib/database';
+import { withDatabase } from '../../lib/database';
 
 export type MasterState = {
   message: string;
@@ -33,35 +33,36 @@ export async function saveMaster(_: MasterState, form: FormData): Promise<Master
     return { message: 'Standar Check & Pack tetap 50 CASE ID per MPP per jam.', failed: true };
   }
   try {
-    const pool = databasePool();
-    let message = 'Master dimuat.';
-    if (mode === 'site') {
-      const result = await pool.query(
-        'INSERT INTO daily_activity.master_sites (code) VALUES ($1) ON CONFLICT DO NOTHING', [site],
-      );
-      message = result.rowCount ? `Site ${site} dan produktivitasnya tersimpan.` : `Site ${site} sudah terdaftar.`;
-    }
-    if (mode === 'activity') {
-      const result = await pool.query(`
-        INSERT INTO daily_activity.master_activities (name, department, unit, default_rate)
-        VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING
-      `, [activity, department, unit, rate || null]);
-      message = result.rowCount ? `Aktivitas ${activity} tersimpan.` : `Aktivitas ${activity} sudah terdaftar.`;
-    }
-    if (mode === 'default') {
-      const result = await pool.query(
-        'UPDATE daily_activity.master_activities SET default_rate = $2 WHERE name = $1', [activity, rate || null],
-      );
-      if (!result.rowCount) return { message: 'Aktivitas belum terdaftar.', failed: true };
-      message = `Standar ${activity} untuk site baru tersimpan.`;
-    }
-    const { rows } = await pool.query<NonNullable<MasterState['rows']>[number]>(`
-      SELECT s.code AS site, p.activity, p.rate::text, p.unit
-      FROM daily_activity.master_sites s
-      LEFT JOIN daily_activity.site_productivity p ON p.site = s.code
-      ORDER BY s.code, p.department, p.activity
-    `);
-    return { message, failed: false, rows };
+    return await withDatabase(async database => {
+      let message = 'Master dimuat.';
+      if (mode === 'site') {
+        const result = await database.query(
+          'INSERT INTO daily_activity.master_sites (code) VALUES ($1) ON CONFLICT DO NOTHING', [site],
+        );
+        message = result.rowCount ? `Site ${site} dan produktivitasnya tersimpan.` : `Site ${site} sudah terdaftar.`;
+      }
+      if (mode === 'activity') {
+        const result = await database.query(`
+          INSERT INTO daily_activity.master_activities (name, department, unit, default_rate)
+          VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING
+        `, [activity, department, unit, rate || null]);
+        message = result.rowCount ? `Aktivitas ${activity} tersimpan.` : `Aktivitas ${activity} sudah terdaftar.`;
+      }
+      if (mode === 'default') {
+        const result = await database.query(
+          'UPDATE daily_activity.master_activities SET default_rate = $2 WHERE name = $1', [activity, rate || null],
+        );
+        if (!result.rowCount) return { message: 'Aktivitas belum terdaftar.', failed: true };
+        message = `Standar ${activity} untuk site baru tersimpan.`;
+      }
+      const { rows } = await database.query<NonNullable<MasterState['rows']>[number]>(`
+        SELECT s.code AS site, p.activity, p.rate::text, p.unit
+        FROM daily_activity.master_sites s
+        LEFT JOIN daily_activity.site_productivity p ON p.site = s.code
+        ORDER BY s.code, p.department, p.activity
+      `);
+      return { message, failed: false, rows };
+    });
   } catch {
     return { message: 'Master gagal diproses. Periksa koneksi dan skema database.', failed: true };
   }

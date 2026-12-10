@@ -1,12 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { Pool } from 'pg';
+import type { Client } from 'pg';
 
 export const historyCookie = 'daily_activity_history';
 export const historySessionSeconds = 6 * 60 * 60;
 const tokenPattern = /^[a-f0-9]{64}$/;
 const emptyHash = '0'.repeat(64);
 const ahiSites = new Set(['KENDARI', 'MAKASSAR', 'MANADO', 'PALU', 'SORONG']);
-type Database = Pick<Pool, 'query'>;
+type Database = Pick<Client, 'query'>;
 
 function hash(value: string): string {
   return createHash('sha256').update(value).digest('hex');

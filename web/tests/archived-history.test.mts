@@ -1,6 +1,6 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Pool } from 'pg';
+import type { Client } from 'pg';
 import { historyCsv, readArchivedHistory } from '../lib/archived-history.ts';
 
 const digest = 'a'.repeat(64);
@@ -8,7 +8,7 @@ const scope = { dc: 'SITE CONTOH', bu: 'HCI' as const };
 const range = { ...scope, from: '2024-02-29', to: '2024-03-01' };
 
 test('rejects an unauthorized scope and invalid date bounds before querying', async () => {
-  const database = { query: () => assert.fail('Unexpected query') } as Pick<Pool, 'query'>;
+  const database = { query: () => assert.fail('Unexpected query') } as Pick<Client, 'query'>;
   await assert.rejects(readArchivedHistory(database, digest, [scope], { ...range, bu: 'AHI' }), /ditolak/);
   await assert.rejects(readArchivedHistory(database, digest, [scope], { ...range, from: '2023-02-29' }), /tidak valid/);
   await assert.rejects(readArchivedHistory(database, digest, [scope], { ...range, from: '2023-01-01' }), /366/);
@@ -25,7 +25,7 @@ test('exports saved values, missing dates, and escaped formula labels', async ()
         ] }),
       }] };
     },
-  } as unknown as Pick<Pool, 'query'>;
+  } as unknown as Pick<Client, 'query'>;
   const report = await readArchivedHistory(database, digest, [scope], range);
   const csv = historyCsv(report, '2');
   assert.match(csv, /"'=contoh";"0";/);

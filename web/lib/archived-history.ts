@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Client } from 'pg';
 
 type Scope = { dc: string; bu: 'HCI' | 'AHI' };
 type HistoryRange = Scope & { from: string; to: string };
@@ -41,7 +41,7 @@ function businessDay(value: string): number {
 }
 
 export async function readArchivedHistory(
-  database: Pick<Pool, 'query'>,
+  database: Pick<Client, 'query'>,
   approvedBatch: string,
   allowedScopes: readonly Scope[],
   range: HistoryRange,

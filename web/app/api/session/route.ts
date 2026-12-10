@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { databasePool } from '../../../lib/database';
+import { withDatabase } from '../../../lib/database';
 import { endHistorySession, historyCookie, historySessionSeconds, startHistorySession } from '../../../lib/history-session';
 
 const headers = { 'Cache-Control': 'no-store' };
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Isi ID User dan kunci masuk.' }, { status: 400, headers });
   }
   try {
-    const token = await startHistorySession(databasePool(), input.id, input.key);
+    const token = await withDatabase(database => startHistorySession(database, input.id, input.key));
     if (!token) return NextResponse.json({ error: 'ID User atau kunci masuk tidak valid.' }, { status: 401, headers });
     const response = NextResponse.json({ ok: true }, { headers });
     response.cookies.set(historyCookie, token, {
@@ -35,7 +35,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: 'Asal permintaan tidak valid.' }, { status: 403, headers });
   }
   try {
-    await endHistorySession(databasePool(), request.cookies.get(historyCookie)?.value ?? '');
+    await withDatabase(database => endHistorySession(database, request.cookies.get(historyCookie)?.value ?? ''));
     const response = NextResponse.json({ ok: true }, { headers });
     response.cookies.set(historyCookie, '', {
       ...cookieOptions, secure: request.nextUrl.protocol === 'https:', maxAge: 0,

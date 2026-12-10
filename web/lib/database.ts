@@ -1,23 +1,23 @@
 import 'server-only';
-import { Pool } from 'pg';
+import { Client } from 'pg';
 import { requireDatabaseUrl } from './database-config';
 
-let pool: Pool | undefined;
+export async function withDatabase<Result>(work: (database: Client) => Promise<Result>): Promise<Result> {
+  // Cloudflare Workers bind database sockets to the request that opened them.
+  const database = new Client({
+    connectionString: requireDatabaseUrl(process.env.DATABASE_URL),
+    connectionTimeoutMillis: 5000,
+    query_timeout: 5000,
+  });
 
-export function databasePool(): Pool {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: requireDatabaseUrl(process.env.DATABASE_URL),
-      max: 3,
-      connectionTimeoutMillis: 2000,
-      idleTimeoutMillis: 10000,
-      query_timeout: 2000,
-    });
-    pool.on('error', () => console.warn('Koneksi PostgreSQL yang sedang idle terputus.'));
+  try {
+    await database.connect();
+    return await work(database);
+  } finally {
+    await database.end();
   }
-  return pool;
 }
 
 export async function checkDatabase(): Promise<void> {
-  await databasePool().query('SELECT 1');
+  await withDatabase(database => database.query('SELECT 1'));
 }
